@@ -1,54 +1,45 @@
-// app/catalog/page.tsx
-import ProductCard from "../../components/common/catalog/ProductCard";
+"use client";
+
+import { useState } from "react";
 import { products } from "../../../data/products";
+import SidebarFilters from "../../components/catalog/SidebarFilters";
+import ProductGrid from "@/components/catalog/ProductGrid";
 
 export default function CatalogPage() {
+  const [category, setCategory] = useState<string>("all");
+  const [subcategory, setSubcategory] = useState<string | null>(null);
+  const [maxPrice, setMaxPrice] = useState<number>(100);
+
+  const filteredProducts = products.filter((product) => {
+    const categoryMatch = category === "all" || product.category === category;
+
+    const subcategoryMatch =
+      !subcategory || product.subcategory === subcategory;
+
+    const priceMatch = product.price <= maxPrice;
+
+    return categoryMatch && subcategoryMatch && priceMatch;
+  });
+
   return (
-    <>
-      {/* Message d'information */}
-      <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg border border-blue-200">
-        <p className="text-sm text-blue-700 text-center">
-          💡 <strong>Conseil :</strong> Cliquez sur un produit pour voir tous
-          ses détails, spécifications techniques et options de personnalisation.
-        </p>
+    <div className="max-w-7xl mx-auto px-4 py-10">
+      <h1 className="text-3xl font-bold mb-8">Catalogue des produits</h1>
+
+      <div className="flex flex-col lg:flex-row gap-8">
+        {/* Sidebar */}
+        <SidebarFilters
+          products={products}
+          category={category}
+          setCategory={setCategory}
+          subcategory={subcategory}
+          setSubcategory={setSubcategory}
+          maxPrice={maxPrice}
+          setMaxPrice={setMaxPrice}
+        />
+
+        {/* Products */}
+        <ProductGrid products={filteredProducts} />
       </div>
-
-      {/* Grille de produits */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
-
-      {/* Section informative */}
-      <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-lg border border-gray-200">
-          <div className="text-2xl mb-3">🚚</div>
-          <h4 className="font-semibold text-gray-900 mb-2">Livraison Rapide</h4>
-          <p className="text-gray-600 text-sm">
-            Livraison en 24-48h pour les produits standards, 3-5 jours pour les
-            personnalisations.
-          </p>
-        </div>
-
-        <div className="bg-white p-6 rounded-lg border border-gray-200">
-          <div className="text-2xl mb-3">🎨</div>
-          <h4 className="font-semibold text-gray-900 mb-2">Personnalisation</h4>
-          <p className="text-gray-600 text-sm">
-            Tous nos produits sont personnalisables selon vos besoins
-            spécifiques.
-          </p>
-        </div>
-
-        <div className="bg-white p-6 rounded-lg border border-gray-200">
-          <div className="text-2xl mb-3">⭐</div>
-          <h4 className="font-semibold text-gray-900 mb-2">Garantie Qualité</h4>
-          <p className="text-gray-600 text-sm">
-            Garantie 2 ans sur tous nos produits. Satisfaction garantie ou
-            remboursé.
-          </p>
-        </div>
-      </div>
-    </>
+    </div>
   );
 }
